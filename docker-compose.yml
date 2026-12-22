@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: jobpulse
+      POSTGRES_PASSWORD: jobpulse   # local development only
+      POSTGRES_DB: jobpulse
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_java:/var/lib/postgresql/data
+volumes:
+  pgdata_java:
