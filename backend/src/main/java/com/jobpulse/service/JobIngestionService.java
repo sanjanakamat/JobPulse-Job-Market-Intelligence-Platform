@@ -6,6 +6,7 @@ import com.jobpulse.entity.Job;
 import com.jobpulse.entity.Skill;
 import com.jobpulse.repository.JobRepository;
 import com.jobpulse.repository.SkillRepository;
+import org.springframework.cache.annotation.CacheEvict;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,11 @@ public class JobIngestionService {
         this.skillRepository = skillRepository;
     }
 
+
+    @CacheEvict(
+    cacheNames = "overview",
+    allEntries = true
+)
     @Transactional
     public IngestionResult ingest(List<RawJobDto> rawJobs) {
 
