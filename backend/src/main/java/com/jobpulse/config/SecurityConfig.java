@@ -5,9 +5,13 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -15,35 +19,50 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
+    public PasswordEncoder passwordEncoder() {
+
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
-        System.out.println("CUSTOM SECURITY CONFIG LOADED");
+        http
 
-        http.authorizeHttpRequests(auth -> auth
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers(
+                    "/api/auth/register"
+                )
+            )
 
-            // Allow internal error dispatches
-            .dispatcherTypeMatchers(
-                DispatcherType.ERROR
-            ).permitAll()
+            .authorizeHttpRequests(auth -> auth
 
-            // Public job explorer APIs
-            .requestMatchers(
-                HttpMethod.GET,
-                "/api/jobs",
-                "/api/jobs/**"
-            ).permitAll()
+                .dispatcherTypeMatchers(
+                    DispatcherType.ERROR
+                ).permitAll()
 
-            // Public health endpoints
-            .requestMatchers(
-                "/actuator/health",
-                "/actuator/health/**"
-            ).permitAll()
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/jobs",
+                    "/api/jobs/**",
+                    "/api/analytics/**"
+                ).permitAll()
 
-            // Protect all remaining endpoints
-            .anyRequest().authenticated()
-        )
-        .httpBasic(Customizer.withDefaults());
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/auth/register"
+                ).permitAll()
+
+                .requestMatchers(
+                    "/actuator/health",
+                    "/actuator/health/**"
+                ).permitAll()
+
+                .anyRequest().authenticated()
+            )
+
+            .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }
