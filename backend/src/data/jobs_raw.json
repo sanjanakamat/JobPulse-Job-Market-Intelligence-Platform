@@ -1,0 +1,24 @@
+[
+  {
+    "title": "Java Developer",
+    "company": "Sample Tech",
+    "city": "Bengaluru",
+    "workMode": "HYBRID",
+    "minExp": 0,
+    "maxExp": 2,
+    "postedDate": "2026-12-15",
+    "url": "https://example.com/jobs/1",
+    "skills": ["Java", "Spring Boot", "SQL"]
+  },
+  {
+    "title": "Data Engineer",
+    "company": "Demo Analytics",
+    "city": "Mysuru",
+    "workMode": "REMOTE",
+    "minExp": 1,
+    "maxExp": 3,
+    "postedDate": "2026-12-18",
+    "url": "https://example.com/jobs/2",
+    "skills": ["Python", "SQL"]
+  }
+]
