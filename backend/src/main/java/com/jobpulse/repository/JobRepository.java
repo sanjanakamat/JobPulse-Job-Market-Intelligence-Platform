@@ -1,4 +1,5 @@
 package com.jobpulse.repository;
+import java.util.Optional;
 
 import com.jobpulse.entity.Job;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,4 +12,5 @@ public interface JobRepository extends
     boolean existsByJobUrl(String jobUrl);
 
     long countByActiveTrue();
+    Optional<Job> findByJobUrl(String jobUrl);
 }
