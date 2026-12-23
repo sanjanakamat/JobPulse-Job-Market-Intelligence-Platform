@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: jobpulse   # local development only
       POSTGRES_DB: jobpulse
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - pgdata_java:/var/lib/postgresql/data
 
