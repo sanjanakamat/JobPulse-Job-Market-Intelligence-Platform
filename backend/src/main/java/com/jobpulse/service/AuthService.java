@@ -15,21 +15,29 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Locale;
+import com.jobpulse.dto.LoginRequest;
+import com.jobpulse.dto.LoginResponse;
 
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+private final PasswordEncoder passwordEncoder;
+private final JwtService jwtService;
+private final String dummyPasswordHash;
 
-    public AuthService(
-            UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+public AuthService(
+        UserRepository userRepository,
+        PasswordEncoder passwordEncoder,
+        JwtService jwtService) {
 
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
+    this.userRepository = userRepository;
+    this.passwordEncoder = passwordEncoder;
+    this.jwtService = jwtService;
 
+    this.dummyPasswordHash =
+            passwordEncoder.encode("dummy-password-for-verification");
+}
     @Transactional
     public UserResponse register(RegisterRequest request) {
 
@@ -83,4 +91,67 @@ public class AuthService {
             throw ex;
         }
     }
+
+    @Transactional(readOnly = true)
+public UserResponse getCurrentUser(Long id) {
+
+    User user = userRepository.findById(id)
+
+            .orElseThrow(() ->
+                    new ResponseStatusException(
+                            HttpStatus.UNAUTHORIZED,
+                            "User no longer exists"
+                    )
+            );
+
+    return UserResponse.fromEntity(user);
+}
+
+    @Transactional(readOnly = true)
+public LoginResponse login(LoginRequest request) {
+
+    String email = request.email().strip();
+
+    if (request.password()
+            .getBytes(StandardCharsets.UTF_8).length > 72) {
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Password is too long"
+        );
+    }
+
+    User user = userRepository.findByEmail(email)
+            .orElse(null);
+
+    String hash = user == null
+            ? dummyPasswordHash
+            : user.getPasswordHash();
+
+    boolean matches = passwordEncoder.matches(
+            request.password(),
+            hash
+    );
+
+    if (user == null || !matches) {
+
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or password"
+        );
+    }
+
+    String token = jwtService.generateToken(user.getId());
+
+    return new LoginResponse(
+
+            token,
+
+            "Bearer",
+
+            JwtService.EXPIRATION_SECONDS,
+
+            UserResponse.fromEntity(user)
+    );
+}
 }

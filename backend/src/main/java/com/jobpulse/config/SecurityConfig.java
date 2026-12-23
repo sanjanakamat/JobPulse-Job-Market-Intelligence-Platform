@@ -9,6 +9,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,9 +32,15 @@ public class SecurityConfig {
 
         http
 
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers(
-                    "/api/auth/register"
+            .csrf(AbstractHttpConfigurer::disable)
+
+            .httpBasic(AbstractHttpConfigurer::disable)
+
+            .formLogin(AbstractHttpConfigurer::disable)
+
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
                 )
             )
 
@@ -51,7 +59,8 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/api/auth/register"
+                    "/api/auth/register",
+                    "/api/auth/login"
                 ).permitAll()
 
                 .requestMatchers(
@@ -62,7 +71,9 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
 
-            .httpBasic(Customizer.withDefaults());
+            .oauth2ResourceServer(
+                oauth -> oauth.jwt(Customizer.withDefaults())
+            );
 
         return http.build();
     }

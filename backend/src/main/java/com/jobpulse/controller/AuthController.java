@@ -9,6 +9,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.jobpulse.dto.LoginRequest;
+import com.jobpulse.dto.LoginResponse;
+import org.springframework.http.CacheControl;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -20,6 +23,17 @@ public class AuthController {
 
         this.authService = authService;
     }
+
+    @PostMapping("/login")
+public ResponseEntity<LoginResponse> login(
+
+        @Valid
+        @RequestBody LoginRequest request) {
+
+    return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(authService.login(request));
+}
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(

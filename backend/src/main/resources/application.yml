@@ -43,6 +43,8 @@ management:
       show-details: never
 
 jobpulse:
+  jwt:
+    secret: ${JWT_SECRET}
   ingestion:
     enabled: false
     file: src/data/jobs_raw.json
