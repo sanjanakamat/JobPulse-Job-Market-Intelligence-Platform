@@ -8,4 +8,4 @@ if ($LASTEXITCODE -ne 0) {
 
 Set-Location backend
 
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--jobpulse.ingestion.enabled=true"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--jobpulse.ingestion.enabled=true --jobpulse.ingestion.file=../scraper-worker/data/naukri_processed.json"
