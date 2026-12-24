@@ -17,7 +17,7 @@ import java.sql.SQLException;
 import java.util.Locale;
 import com.jobpulse.dto.LoginRequest;
 import com.jobpulse.dto.LoginResponse;
-
+import com.jobpulse.entity.UserRole;
 @Service
 public class AuthService {
 
@@ -68,6 +68,7 @@ public AuthService(
         user.setPasswordHash(
                 passwordEncoder.encode(request.password())
         );
+        user.setRole(UserRole.USER);
 
         try {
 
@@ -141,7 +142,10 @@ public LoginResponse login(LoginRequest request) {
         );
     }
 
-    String token = jwtService.generateToken(user.getId());
+    String token = jwtService.generateToken(
+        user.getId(),
+        user.getRole()
+);
 
     return new LoginResponse(
 

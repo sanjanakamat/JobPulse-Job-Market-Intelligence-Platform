@@ -1,11 +1,15 @@
 package com.jobpulse.dto;
 
 import com.jobpulse.entity.User;
+import com.jobpulse.entity.UserRole;
 
 public record UserResponse(
+
         Long id,
         String name,
-        String email
+        String email,
+        UserRole role
+
 ) {
 
     public static UserResponse fromEntity(User user) {
@@ -13,7 +17,8 @@ public record UserResponse(
         return new UserResponse(
                 user.getId(),
                 user.getName(),
-                user.getEmail()
+                user.getEmail(),
+                user.getRole()
         );
     }
 }

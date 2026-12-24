@@ -5,6 +5,7 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import com.jobpulse.entity.UserRole;
 
 @Service
 public class JwtService {
@@ -18,7 +19,7 @@ public class JwtService {
         this.jwtEncoder = jwtEncoder;
     }
 
-    public String generateToken(Long userId) {
+    public String generateToken(Long userId, UserRole role) {
 
         Instant now = Instant.now();
 
@@ -33,6 +34,7 @@ public class JwtService {
                 .expiresAt(
                         now.plusSeconds(EXPIRATION_SECONDS)
                 )
+                .claim("role", role.name())
 
                 .build();
 

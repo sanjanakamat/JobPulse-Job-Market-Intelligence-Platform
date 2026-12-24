@@ -5,8 +5,6 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -14,6 +12,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -27,16 +29,32 @@ public class SecurityConfig {
     }
 
     @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+
+        JwtGrantedAuthoritiesConverter authoritiesConverter =
+                new JwtGrantedAuthoritiesConverter();
+
+        authoritiesConverter.setAuthoritiesClaimName("role");
+
+        authoritiesConverter.setAuthorityPrefix("ROLE_");
+
+        JwtAuthenticationConverter converter =
+                new JwtAuthenticationConverter();
+
+        converter.setJwtGrantedAuthoritiesConverter(
+                authoritiesConverter
+        );
+
+        return converter;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
 
             .csrf(AbstractHttpConfigurer::disable)
-
-            .httpBasic(AbstractHttpConfigurer::disable)
-
-            .formLogin(AbstractHttpConfigurer::disable)
 
             .sessionManagement(session -> session
                 .sessionCreationPolicy(
@@ -54,7 +72,8 @@ public class SecurityConfig {
                     HttpMethod.GET,
                     "/api/jobs",
                     "/api/jobs/**",
-                    "/api/analytics/**"
+                    "/api/analytics/**",
+                    "/api/skills"
                 ).permitAll()
 
                 .requestMatchers(
@@ -67,16 +86,20 @@ public class SecurityConfig {
                     "/actuator/health",
                     "/actuator/health/**"
                 ).permitAll()
+
                 .requestMatchers(
-             HttpMethod.GET,
-                "/api/skills"
-                    ).permitAll()
+                    "/api/admin/**"
+                ).hasRole("ADMIN")
 
                 .anyRequest().authenticated()
             )
 
-            .oauth2ResourceServer(
-                oauth -> oauth.jwt(Customizer.withDefaults())
+            .oauth2ResourceServer(oauth -> oauth
+                .jwt(jwt -> jwt
+                    .jwtAuthenticationConverter(
+                        jwtAuthenticationConverter()
+                    )
+                )
             );
 
         return http.build();
