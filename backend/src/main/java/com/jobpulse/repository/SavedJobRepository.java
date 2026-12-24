@@ -15,4 +15,13 @@ public interface SavedJobRepository
 
     boolean existsByUser_IdAndJob_Id(
             Long userId, Long jobId);
+
+        List<SavedJob> findAllByUser_IdOrderByUpdatedAtDesc(
+            Long userId
+    );
+
+    Optional<SavedJob> findByIdAndUser_Id(
+            Long id,
+            Long userId
+    );
 }
