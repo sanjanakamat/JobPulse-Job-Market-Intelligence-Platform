@@ -1,3 +1,14 @@
 .env
 .env.*
 !.env.example
+
+# Python
+scraper-worker/.venv/
+__pycache__/
+*.pyc
+
+# Collected data
+scraper-worker/data/*.json
+
+# Environment secrets
+.env
