@@ -6,6 +6,7 @@ import com.jobpulse.entity.User;
 import com.jobpulse.entity.UserProfile;
 import com.jobpulse.repository.UserRepository;
 import com.jobpulse.repository.UserProfileRepository;
+import com.jobpulse.util.SkillNormalizer;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 @Service
 public class UserProfileService {
@@ -39,11 +39,11 @@ public class UserProfileService {
         return profileRepository.findById(userId)
                 .map(this::toResponse)
                 .orElseGet(() ->
-                    new UserProfileResponse(
-                        null,
-                        List.of(),
-                        null
-                    )
+                        new UserProfileResponse(
+                                null,
+                                List.of(),
+                                null
+                        )
                 );
     }
 
@@ -57,20 +57,23 @@ public class UserProfileService {
         UserProfile profile = profileRepository
                 .findById(userId)
                 .orElseGet(() -> {
+
                     UserProfile newProfile = new UserProfile();
                     newProfile.setUser(user);
+
                     return newProfile;
                 });
 
         List<String> skills = request.skills()
                 .stream()
-                .map(this::normalizeSkill)
+                .map(SkillNormalizer::normalize)
                 .distinct()
                 .sorted()
                 .toList();
 
         profile.setTargetRole(
-                request.targetRole().strip());
+                request.targetRole().strip()
+        );
 
         profile.setSkillsJson(new ArrayList<>(skills));
 
@@ -86,23 +89,11 @@ public class UserProfileService {
 
         return userRepository.findById(userId)
                 .orElseThrow(() ->
-                    new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found"
-                    )
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"
+                        )
                 );
-    }
-
-    private String normalizeSkill(String skill) {
-
-        String normalized = skill.strip()
-                .toLowerCase(Locale.ROOT);
-
-        if (normalized.equals("springboot")) {
-            return "spring boot";
-        }
-
-        return normalized;
     }
 
     private UserProfileResponse toResponse(

@@ -6,8 +6,9 @@ import com.jobpulse.entity.Job;
 import com.jobpulse.entity.Skill;
 import com.jobpulse.repository.JobRepository;
 import com.jobpulse.repository.SkillRepository;
-import org.springframework.cache.annotation.CacheEvict;
+import com.jobpulse.util.SkillNormalizer;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,7 +16,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
-import java.util.Locale;
 
 @Service
 public class JobIngestionService {
@@ -31,11 +31,10 @@ public class JobIngestionService {
         this.skillRepository = skillRepository;
     }
 
-
     @CacheEvict(
-    cacheNames = "overview",
-    allEntries = true
-)
+            cacheNames = "overview",
+            allEntries = true
+    )
     @Transactional
     public IngestionResult ingest(List<RawJobDto> rawJobs) {
 
@@ -68,7 +67,9 @@ public class JobIngestionService {
             job.setActive(true);
 
             if (raw.skills() != null) {
+
                 job.getSkills().clear();
+
                 job.getSkills().addAll(
                         resolveSkills(raw.skills())
                 );
@@ -101,15 +102,8 @@ public class JobIngestionService {
                 continue;
             }
 
-            String normalizedName = rawSkill
-                    .strip()
-                    .toLowerCase(Locale.ROOT);
-
-            if (normalizedName.equals("springboot")) {
-                normalizedName = "spring boot";
-            }
-
-            final String name = normalizedName;
+            String name =
+                    SkillNormalizer.normalize(rawSkill);
 
             Skill skill = skillRepository
                     .findByName(name)

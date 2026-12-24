@@ -4,6 +4,7 @@ import com.jobpulse.dto.CountItem;
 import com.jobpulse.dto.SkillGapResponse;
 import com.jobpulse.dto.UserProfileResponse;
 import com.jobpulse.repository.AnalyticsRepository;
+import com.jobpulse.util.SkillNormalizer;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -52,7 +53,9 @@ public class SkillGapService {
             );
         }
 
-        String role = normalize(profile.targetRole());
+        String role = profile.targetRole()
+                .strip()
+                .toLowerCase(Locale.ROOT);
 
         long totalJobs =
                 analyticsRepository.countActiveJobs(role);
@@ -66,7 +69,10 @@ public class SkillGapService {
         Set<String> userSkills = new HashSet<>();
 
         for (String skill : profile.skills()) {
-            userSkills.add(normalize(skill));
+
+            userSkills.add(
+                    SkillNormalizer.normalize(skill)
+            );
         }
 
         List<CountItem> matchedSkills = new ArrayList<>();
@@ -75,7 +81,7 @@ public class SkillGapService {
         for (CountItem marketSkill : marketSkills) {
 
             if (userSkills.contains(
-                    normalize(marketSkill.label()))) {
+                    SkillNormalizer.normalize(marketSkill.label()))) {
 
                 matchedSkills.add(marketSkill);
 
@@ -107,11 +113,5 @@ public class SkillGapService {
                 matchedSkills,
                 missingSkills
         );
-    }
-
-    private String normalize(String value) {
-
-        return value.strip()
-                .toLowerCase(Locale.ROOT);
     }
 }
