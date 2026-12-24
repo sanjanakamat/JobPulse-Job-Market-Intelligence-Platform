@@ -1,0 +1,11 @@
+[33mcommit ffcb3f52f0dcbddfde08e9fc7de2b31e540e93cf[m
+Author: sanjanakamat <sanjanakamat30@gmail.com>
+Date:   Wed Dec 23 18:32:00 2026 +0530
+
+    fix: exclude environment secrets from version control
+
+[33mcommit 2222fc34c0e15af712e35839a7a236bdea57aca9[m
+Author: sanjanakamat <sanjanakamat30@gmail.com>
+Date:   Tue Dec 22 10:10:57 2026 +0530
+
+    Initial commit: Spring Boot backend setup

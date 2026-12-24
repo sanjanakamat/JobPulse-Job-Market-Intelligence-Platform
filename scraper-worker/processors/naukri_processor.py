@@ -174,6 +174,17 @@ def parse_experience(experience):
 
     value = experience.strip().lower()
 
+    # Exact experience: "0 Yrs", "2 Years"
+    exact_match = re.fullmatch(
+        r"(\d+)\s*(?:yrs?|years?)",
+        value
+    )
+
+    if exact_match:
+        years = int(exact_match.group(1))
+        return years, years
+
+    # Experience range: "2-5 Yrs"
     range_match = re.fullmatch(
         r"(\d+)\s*[-–—]\s*(\d+)\s*(?:yrs?|years?)?",
         value
@@ -189,6 +200,7 @@ def parse_experience(experience):
 
         return None, None
 
+    # Open-ended experience: "3+ Years"
     minimum_match = re.fullmatch(
         r"(\d+)\s*\+\s*(?:yrs?|years?)?",
         value
@@ -197,6 +209,7 @@ def parse_experience(experience):
     if minimum_match:
         return int(minimum_match.group(1)), None
 
+    # Fresher jobs
     if value in ("fresher", "freshers"):
         return 0, 0
 
