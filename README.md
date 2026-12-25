@@ -347,6 +347,25 @@ achieving a 3.72x speedup under sequential local testing.
 The reproducible benchmark script and recorded results
 are available in the benchmarks directory.
 
+### PostgreSQL Indexing Benchmark
+
+Evaluated B-tree indexing using 200,000 synthetic
+job records in a temporary PostgreSQL table.
+
+| Metric | Without Index | With Index |
+|---|---:|---:|
+| Average execution time | 16.878 ms | 5.661 ms |
+| Minimum execution time | 14.646 ms | 4.541 ms |
+| Maximum execution time | 22.285 ms | 7.284 ms |
+| Execution plan | Sequential Scan | Bitmap Heap Scan |
+
+The indexed query achieved a 66.46% reduction in
+average execution time and a 2.98x speedup.
+
+Each scenario was measured across 20 executions
+after warm-up. Benchmark data was rolled back
+after testing.
+
 ## Limitations and next steps
 
 - The initial dataset is historical and does not represent current hiring demand across the entire job market.
