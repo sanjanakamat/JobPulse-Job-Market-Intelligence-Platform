@@ -330,6 +330,23 @@ Frontend unit tests cover query encoding, experience and salary formatting, and 
 
 The primary screens are the market overview, explore jobs, role comparison, login/registration, career profile, skill-gap analysis, and saved-job tracker. Run the frontend locally to explore them with the available dataset.
 
+## Performance Benchmark
+
+Benchmarked the market analytics API using 100 cache-miss
+and 100 cache-hit requests after application warm-up.
+
+| Metric | Cache Miss | Cache Hit |
+|---|---:|---:|
+| Average latency | 30.587 ms | 8.222 ms |
+| Median latency | 27.940 ms | 6.774 ms |
+| Successful requests | 100% | 100% |
+
+Redis caching reduced average API latency by 73.12%,
+achieving a 3.72x speedup under sequential local testing.
+
+The reproducible benchmark script and recorded results
+are available in the benchmarks directory.
+
 ## Limitations and next steps
 
 - The initial dataset is historical and does not represent current hiring demand across the entire job market.
